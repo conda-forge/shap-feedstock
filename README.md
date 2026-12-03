@@ -232,4 +232,5 @@ Feedstock Maintainers
 * [@primozgodec](https://github.com/primozgodec/)
 * [@slundberg](https://github.com/slundberg/)
 * [@xhochy](https://github.com/xhochy/)
+* [@ytausch](https://github.com/ytausch/)
 
