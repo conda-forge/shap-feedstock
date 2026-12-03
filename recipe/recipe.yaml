@@ -249,6 +249,7 @@ about:
   documentation: https://shap.readthedocs.io/en/latest/
 
 extra:
+  feedstock-name: shap
   recipe-maintainers:
     - connortann
     - mrandrewandrade
