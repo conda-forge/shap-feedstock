@@ -21,7 +21,6 @@ build:
   number: ${{ build }}
   skip:
     - match(python, "<3.12") or ppc64le
-    - osx and x86_64 and match(python, ">=3.14")
 
 outputs:
   - package:
@@ -71,9 +70,6 @@ outputs:
         - pandas
         - tqdm >=4.27.0
         - slicer ==0.0.8
-        - if: osx and x86_64
-          then:
-            - llvmlite <0.46
         - cloudpickle
     tests:
       - python:
