@@ -21,9 +21,6 @@ build:
   number: ${{ build }}
   skip:
     - match(python, "<3.12") or ppc64le
-    # Both extension modules target the stable ABI (abi3) of python_min, so a
-    # single build per platform covers every later CPython. python_min is
-    # raised to 3.12 in recipe/variants.yaml.
     - is_abi3 and not match(python, python_min ~ ".*")
 
 outputs:
@@ -103,8 +100,9 @@ outputs:
             - tests
         requirements:
           run:
-            # The package installs on any CPython >=3.12; run the suite on
-            # python_min so the python selectors below match the test env.
+            # Run the tests on Python 3.12, the version the package is built with.
+            # The match(python, ...) conditions below check that build version,
+            # but without this pin the tests could get a newer Python.
             - python ${{ python_min }}.*
             - pip
             - pytest
@@ -211,8 +209,9 @@ outputs:
             - tests
         requirements:
           run:
-            # The package installs on any CPython >=3.12; run the suite on
-            # python_min so the python selectors below match the test env.
+            # Run the tests on Python 3.12, the version the package is built with.
+            # The match(python, ...) conditions below check that build version,
+            # but without this pin the tests could get a newer Python.
             - python ${{ python_min }}.*
             - pip
             - pytest
