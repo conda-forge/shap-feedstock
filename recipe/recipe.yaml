@@ -21,6 +21,10 @@ build:
   number: ${{ build }}
   skip:
     - match(python, "<3.12") or ppc64le
+    # Both extension modules target the stable ABI (abi3) of python_min, so a
+    # single build per platform covers every later CPython. python_min is
+    # raised to 3.12 in recipe/variants.yaml.
+    - is_abi3 and not match(python, python_min ~ ".*")
 
 outputs:
   - package:
@@ -31,6 +35,8 @@ outputs:
       variant:
         use_keys:
           - cuda_compiler_version
+      python:
+        version_independent: ${{ is_abi3 }}
       script:
         - if: win
           then:
@@ -53,6 +59,8 @@ outputs:
             - cross-python_${{ target_platform }}
             - numpy
       host:
+        - if: is_abi3
+          then: python-abi3
         - python
         - pip
         - setuptools
@@ -76,11 +84,28 @@ outputs:
           imports:
             - shap
             - shap._cext
+            - shap._cutils
+          python_version:
+            - if: is_abi3
+              then: ${{ python_min }}.*
+            - "*"
+      - if: is_abi3
+        then:
+          requirements:
+            run:
+              - abi3audit
+          script:
+            - if: unix
+              then: abi3audit $SP_DIR/shap/_cext.abi3.so $SP_DIR/shap/_cutils.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}
+              else: abi3audit %SP_DIR%\shap\_cext.pyd %SP_DIR%\shap\_cutils.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
       - files:
           source:
             - tests
         requirements:
           run:
+            # The package installs on any CPython >=3.12; run the suite on
+            # python_min so the python selectors below match the test env.
+            - python ${{ python_min }}.*
             - pip
             - pytest
             - pytest-mpl
@@ -109,6 +134,8 @@ outputs:
     build:
       skip:
         - cuda_compiler_version is undefined or cuda_compiler_version == "None"
+      python:
+        version_independent: ${{ is_abi3 }}
       script:
         env:
           SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SHAP_CUDA: ${{ version }}
@@ -144,6 +171,8 @@ outputs:
             - cross-python_${{ target_platform }}
             - numpy
       host:
+        - if: is_abi3
+          then: python-abi3
         - python
         - pip
         - scikit-build-core >=0.10.0
@@ -164,11 +193,27 @@ outputs:
           imports:
             - shap_cuda
             - shap_cuda._cext_gpu
+          python_version:
+            - if: is_abi3
+              then: ${{ python_min }}.*
+            - "*"
+      - if: is_abi3
+        then:
+          requirements:
+            run:
+              - abi3audit
+          script:
+            - if: unix
+              then: abi3audit $SP_DIR/shap_cuda/_cext_gpu.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}
+              else: abi3audit %SP_DIR%\shap_cuda\_cext_gpu.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
       - files:
           source:
             - tests
         requirements:
           run:
+            # The package installs on any CPython >=3.12; run the suite on
+            # python_min so the python selectors below match the test env.
+            - python ${{ python_min }}.*
             - pip
             - pytest
             - pytest-mpl
