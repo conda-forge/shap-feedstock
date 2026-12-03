@@ -14,7 +14,7 @@ source:
   sha256: 1de58fde32686a2757bada96a7cb0a77649aa519800e5ab059faaab3900c6720
   patches:
     # CUDA 13 dropped sm_60/sm_70 and its CCCL requires C++17 and no longer
-    # includes thrust/pair.h transitively. Architectures come from CMAKE_ARGS.
+    # includes thrust/pair.h transitively. Architectures come from CUDAARCHS.
     - shap-cuda-cuda13.patch
 
 build:
@@ -116,7 +116,9 @@ outputs:
       script:
         env:
           SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SHAP_CUDA: ${{ version }}
-          CMAKE_ARGS: -DCMAKE_CUDA_ARCHITECTURES=75;80;86;89;90;100;120
+          # CMake reads CUDAARCHS directly. CMAKE_ARGS would be replaced by the
+          # compiler activation scripts. PTX only for the newest architecture.
+          CUDAARCHS: 75-real;80-real;86-real;89-real;90-real;100-real;120
         content:
           - if: win
             then:
